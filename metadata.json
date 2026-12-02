@@ -1,0 +1,6 @@
+{
+  "name": "Vesper",
+  "description": "Messagerie sécurisée en temps réel avec mode sombre personnalisé, navigation simplifiée, chiffrement de bout en bout et authentification par numéro de téléphone.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "PrivateUserProfile": {
+      "title": "PrivateUserProfile",
+      "description": "Owner-only user profile with phone number, public key metadata, and custom dark mode / E2EE preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "photoUrl": { "type": "string", "description": "Optional Firebase Storage HTTPS download URL for profile photo." },
+        "phoneNumber": { "type": "string", "description": "Optional E.164 phone number (private PII)." },
+        "email": { "type": "string", "description": "Optional email address (private PII)." },
+        "publicKey": { "type": "string", "description": "Base64 X.509 ECDH P-256 public key." },
+        "keyFingerprint": { "type": "string", "description": "Formatted SHA-256 fingerprint of the public key." },
+        "e2eeDefault": { "type": "boolean", "description": "Whether E2EE is enabled by default for new chats." },
+        "darkModePreset": { "type": "string", "enum": ["OBSIDIAN", "AMOLED", "MIDNIGHT_EMERALD", "LIGHT"] },
+        "accentPreset": { "type": "string", "enum": ["EMERALD", "CYAN", "AMBER", "VIOLET"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "e2eeDefault", "darkModePreset", "accentPreset", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public friend profile card containing display name and E2EE public key without exposing raw PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "maskedPhone": { "type": "string" },
+        "phoneHash": { "type": "string" },
+        "publicKey": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "avatarColorIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "avatarColorIndex", "createdAt", "updatedAt"]
+    },
+    "PhoneIndexEntry": {
+      "title": "PhoneIndexEntry",
+      "description": "Exact-match lookup record keyed by SHA-256 hash of normalized phone number.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "publicKey": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "createdAt", "updatedAt"]
+    },
+    "ContactEntry": {
+      "title": "ContactEntry",
+      "description": "User-saved friend entry inside /users/{userId}/contacts.",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "maskedPhone": { "type": "string" },
+        "publicKey": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "verifiedKey": { "type": "boolean" },
+        "avatarColorIndex": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "displayName", "verifiedKey", "avatarColorIndex", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "1-to-1 or personal conversation thread with E2EE and ephemeral settings.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "lastMessagePreview": { "type": "string" },
+        "lastMessageCiphertext": { "type": "string" },
+        "lastMessageIv": { "type": "string" },
+        "lastMessageEncrypted": { "type": "boolean" },
+        "lastSenderId": { "type": "string" },
+        "e2eeEnabled": { "type": "boolean" },
+        "ephemeralHours": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessagePreview", "lastMessageEncrypted", "lastSenderId", "e2eeEnabled", "ephemeralHours", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a chat thread, encrypted client-side with AES-256-GCM when E2EE is enabled.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "content": { "type": "string" },
+        "iv": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "encrypted": { "type": "boolean" },
+        "ephemeralHours": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "senderName", "participantUids", "content", "iv", "keyFingerprint", "encrypted", "ephemeralHours", "createdAt", "updatedAt"]
+    },
+    "VideoStory": {
+      "title": "VideoStory",
+      "description": "Private short video story or side-by-side duet scoped strictly to selected contacts.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "allowedUids": { "type": "array" },
+        "caption": { "type": "string" },
+        "subtitles": { "type": "array" },
+        "filterId": { "type": "string", "enum": ["NATURAL", "CINEMA", "BW", "RETRO", "NEON", "COOL"] },
+        "effectId": { "type": "string", "enum": ["NONE", "VIGNETTE", "ZOOM", "PULSE", "MIRROR"] },
+        "arMaskId": { "type": "string", "enum": ["NONE", "CYBER_GLASSES", "NEON_HALO", "STUDIO_FRAME", "STAR_RAIN", "PIXEL_EARS"] },
+        "stickerText": { "type": "string" },
+        "soundId": { "type": "string", "enum": ["NONE", "AUBE_EMERAUDE", "PULSATION", "HORIZON", "PLUIE_NOCTURNE", "ELAN"] },
+        "trimStartMs": { "type": "integer" },
+        "trimEndMs": { "type": "integer" },
+        "playbackSpeed": { "type": "number" },
+        "dataSaverMode": { "type": "boolean" },
+        "framesBase64": { "type": "array" },
+        "localVideoUri": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "challengeTitle": { "type": "string" },
+        "duetParentStoryId": { "type": "string" },
+        "duetParentAuthorName": { "type": "string" },
+        "duetParentFramesBase64": { "type": "array" },
+        "likedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "allowedUids", "caption", "subtitles", "filterId", "effectId", "arMaskId", "stickerText", "soundId", "trimStartMs", "trimEndMs", "playbackSpeed", "dataSaverMode", "framesBase64", "likedByUids", "createdAt", "updatedAt"]
+    },
+    "PrivateChallenge": {
+      "title": "PrivateChallenge",
+      "description": "Private weekly challenge shared exclusively among invited contacts.",
+      "type": "object",
+      "properties": {
+        "creatorUid": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "badgeEmoji": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "submissionCount": { "type": "integer" },
+        "durationDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorUid", "creatorName", "title", "description", "badgeEmoji", "participantUids", "submissionCount", "durationDays", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUserProfile" },
+      "description": "Owner-isolated private user profiles and settings."
+    },
+    "/users/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/ContactEntry" },
+      "description": "Owner-isolated saved friends and verified E2EE key fingerprints."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryEntry" },
+      "description": "Public friend metadata and ECDH public keys (no raw PII)."
+    },
+    "/phone_index/{phoneHash}": {
+      "schema": { "$ref": "#/entities/PhoneIndexEntry" },
+      "description": "Exact-match SHA-256 phone number lookup index."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Real-time chat threads scoped to participantUids."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages denormalizing participantUids."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/VideoStory" },
+      "description": "Private contact-only video stories and side-by-side duets."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/PrivateChallenge" },
+      "description": "Private weekly challenges among friends."
+    }
+  }
+}
